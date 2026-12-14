@@ -374,7 +374,7 @@ digest_ios/
 ├── Digest/
 │   ├── App/            # DigestApp, RootView, AppState, DebugLaunch(실행 인자·표본 데이터)
 │   ├── Core/
-│   │   ├── Models/     # Card(날짜 묶기), CardBody, TimelineFilter(필터·검색·접기·이전/다음·방문 기준)
+│   │   ├── Models/     # Card(날짜 묶기), CardBody, TimelineFilter(필터·검색·접기·이전/다음·방문 기준), DayFormat(한국어 날짜 서식·날짜 읽기)
 │   │   ├── Notion/     # NotionClient(URLSession), NotionDTO(응답 디코딩), ConnectCheck(연결 확인·오류 문구)
 │   │   └── Data/       # CardStore(동기화·저장), BodyStore(핵심 미리 받기), SavedStore, DiskStore, Keychain
 │   ├── DesignSystem/   # TagViews(태그 점·캡슐, Notion 색), SafariView(원문 시트, 요약 상자)

@@ -99,7 +99,7 @@ struct CardDetailScreen: View {
     private func metaLine(_ card: Card) -> String {
         var parts = [card.displaySource].filter { !$0.isEmpty }
         if let published = card.publishedDate() {
-            let style = Date.FormatStyle(locale: Locale(identifier: "ko_KR")).year().month().day()
+            let style = Date.FormatStyle(locale: .korean).year().month().day()
             parts.append(published.formatted(style))
         }
         return parts.joined(separator: " · ")
@@ -144,7 +144,7 @@ struct CardDetailScreen: View {
 
     /// 원문은 앱 안 Safari로만 연다. 웹 주소가 아니면 열지 않는다.
     private func openOriginal() {
-        webLink = card?.link.flatMap(WebLink.init)
+        webLink = WebLink(card?.link)
     }
 }
 
