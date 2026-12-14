@@ -178,10 +178,8 @@ struct TimelineScreen: View {
         // 기본 스타일은 글자 전체를 강조색으로 칠한다
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
-            Button(isSaved ? "저장 해제" : "저장", systemImage: isSaved ? "bookmark.slash" : "bookmark") {
-                app.saved.toggle(card.id)
-            }
-            .tint(.accentColor)
+            saveButton(card, isSaved: isSaved)
+                .tint(.accentColor)
         }
         .swipeActions(edge: .trailing) {
             if card.link != nil {
@@ -190,9 +188,7 @@ struct TimelineScreen: View {
             }
         }
         .contextMenu {
-            Button(isSaved ? "저장 해제" : "저장", systemImage: isSaved ? "bookmark.slash" : "bookmark") {
-                app.saved.toggle(card.id)
-            }
+            saveButton(card, isSaved: isSaved)
             if card.link != nil {
                 Button("원문 보기", systemImage: "safari") { openOriginal(card) }
             }
@@ -202,9 +198,16 @@ struct TimelineScreen: View {
         .accessibilityAction(named: "원문 보기") { openOriginal(card) }
     }
 
+    /// 밀어서 나오는 버튼과 길게 누르기 메뉴가 같이 쓰는 저장 버튼
+    private func saveButton(_ card: Card, isSaved: Bool) -> some View {
+        Button(isSaved ? "저장 해제" : "저장", systemImage: isSaved ? "bookmark.slash" : "bookmark") {
+            app.saved.toggle(card.id)
+        }
+    }
+
     /// 원문은 앱 안 Safari로만 연다. 웹 주소가 아니면 열지 않는다.
     private func openOriginal(_ card: Card) {
-        webLink = card.link.flatMap(WebLink.init)
+        webLink = WebLink(card.link)
     }
 
     // MARK: - 툴바
@@ -228,8 +231,7 @@ struct TimelineScreen: View {
             return "Notion 연결 확인 필요"
         case .failed:
             guard let last = store.meta.lastSyncAt else { return "오프라인" }
-            let style = Date.FormatStyle(locale: Locale(identifier: "ko_KR")).month().day().hour(.twoDigits(amPM: .omitted)).minute()
-            return "오프라인 · \(last.formatted(style)) 기준"
+            return "오프라인 · \(last.formatted(.syncStamp)) 기준"
         default:
             // 부제가 비었다가 생기면 제목 줄 높이가 바뀌어 목록이 밀린다. 늘 한 줄을 둔다.
             // 첫 방문에는 전부가 새 글이라 개수만 알린다
@@ -288,7 +290,7 @@ struct TimelineScreen: View {
             ContentUnavailableView {
                 Label("데이터베이스를 찾지 못했어요", systemImage: "questionmark.folder")
             } description: {
-                Text("Notion에서 DB의 ··· → 연결에 이 통합을 추가했는지 확인하세요.")
+                Text(NotionHelp.addIntegration)
             } actions: {
                 Button("설정 열기") { app.path.append(.settings) }
             }
@@ -321,10 +323,7 @@ struct TimelineScreen: View {
     #if DEBUG
     /// `-scrollToDay 2026-11-07`: 그 날짜 묶음이 맨 위에 오게 한다
     private func scrollToDebugDay(_ proxy: ScrollViewProxy) {
-        guard let text = DebugLaunch.string("scrollToDay") else { return }
-        let parts = text.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3,
-              let day = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+        guard let day = DebugLaunch.string("scrollToDay").flatMap({ Calendar.current.date(fromDay: $0) }),
               app.cards.sections.contains(where: { $0.day == day }) else { return }
         proxy.scrollTo(day, anchor: DebugLaunch.string("scrollAnchor") == "bottom" ? .bottom : .top)
     }

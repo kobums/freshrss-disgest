@@ -95,8 +95,7 @@ struct SettingsScreen: View {
 
     private var lastSyncText: String {
         guard let last = app.cards.meta.lastSyncAt else { return "아직 없음" }
-        let style = Date.FormatStyle(locale: Locale(identifier: "ko_KR")).month().day().hour(.twoDigits(amPM: .omitted)).minute()
-        return last.formatted(style)
+        return last.formatted(.syncStamp)
     }
 
     private var version: String {

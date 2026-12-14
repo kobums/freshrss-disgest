@@ -25,10 +25,7 @@ struct Card: Codable, Identifiable, Hashable {
 extension Card {
     /// 발행일을 기기 달력의 그날 0시로 바꾼 값
     func publishedDate(calendar: Calendar = .current) -> Date? {
-        guard let publishedDay else { return nil }
-        let parts = publishedDay.prefix(10).split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        publishedDay.flatMap { calendar.date(fromDay: $0) }
     }
 
     /// 피드 이름에 붙는 꼬리를 뗀 출처 이름
@@ -89,7 +86,7 @@ enum DayGrouping {
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(day, inSameDayAs: yesterday) {
             return "어제"
         }
-        var style = Date.FormatStyle(locale: Locale(identifier: "ko_KR"), calendar: calendar, timeZone: calendar.timeZone)
+        var style = Date.FormatStyle(locale: .korean, calendar: calendar, timeZone: calendar.timeZone)
             .month().day().weekday(.wide)
         if !calendar.isDate(day, equalTo: now, toGranularity: .year) {
             style = style.year()

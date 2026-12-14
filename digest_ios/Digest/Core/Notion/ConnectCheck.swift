@@ -1,5 +1,12 @@
 import Foundation
 
+/// 연결 화면·설정·빈 화면이 함께 쓰는 안내 문구
+enum NotionHelp {
+    /// DB를 찾지 못했을 때 덧붙이는 안내
+    static let addIntegration = "Notion에서 DB의 ··· → 연결에 이 통합을 추가했는지 확인하세요."
+    static let notFound = "데이터베이스를 찾지 못했어요. " + addIntegration
+}
+
 /// 연결을 시도했다가 막힌 까닭. 연결 화면이 그대로 문구로 보여 준다.
 enum ConnectFailure: Error, Equatable {
     case emptyToken
@@ -32,7 +39,7 @@ enum ConnectFailure: Error, Equatable {
         case .unauthorized:
             "토큰이 맞지 않아요."
         case .notFound:
-            "데이터베이스를 찾지 못했어요. Notion에서 DB의 ··· → 연결에 이 통합을 추가했는지 확인하세요."
+            NotionHelp.notFound
         case .missing(let names):
             "\(Self.quoted(names)) 속성이 없어요. 요약이 쌓이는 DB가 맞는지 확인하세요."
         case .wrongType(let names):
@@ -67,7 +74,7 @@ extension NotionError {
         case .unauthorized:
             "토큰이 맞지 않아요. 토큰을 바꿔 주세요."
         case .notFound:
-            "데이터베이스를 찾지 못했어요. Notion에서 DB의 ··· → 연결에 이 통합을 추가했는지 확인하세요."
+            NotionHelp.notFound
         case .rateLimited:
             "Notion이 잠시 요청을 받지 않아요. 조금 뒤에 다시 시도하세요."
         case .network:
